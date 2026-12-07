@@ -1,0 +1,84 @@
+---
+title: The fixer
+published: true
+---
+
+# The fixer
+
+Most engineering orgs don’t have a role for what I do, which makes my CV look weird if you read it hoping to find a good fit for one of the standard molds. My platform work is buried inside feature work, and I don't have enough pure growth or feature delivery to look like a textbook product engineer. This is partially by design. I ended up specializing in the important problems that noone else wants to touch. This kind of work frequently sits in between functions or well outside standard definitions. This can make it seem weird or niche unless you know what to look for.
+
+At the C-suite level, the situation is well understood. You have specialists like the CTO and CRO, and then you have a COO whose job it is, loosely speaking, to be the trash can for every critical problem that doesn't fit neatly into someone else's domain. Inside an engineering org, though, there is rarely an explicit role for this—even though most scaling teams can recognize the growing pile of fires that aren't big enough to warrant attention. What I’m especially good at is taking a proactive approach to it: autonomously sniffing out the structural drags and bottlenecks everyone else is incentivized to ignore, and fixing them.
+
+When you look at my CV through the lens of "a fixer", the value I bring becomes clearer. To be completely honest: not all codebases need this. If your codebase looks like Postgres you can probably do without me. If not here is some examples of what the value I bring looks like in practice:
+
+## Email at Dixa
+
+Dixa is a customer service platform similar to Zendesk. When I joined, email accounted for the majority of all customer communication, and the implementation was deeply buggy. Customers faced a steady stream of papercuts and openly told us the product felt like a beta product. Email was a major factor.
+
+Internally, everyone knew email was shaky, but the bugs looked like random one-offs with no discernible pattern and there were plenty of other fires to put out. Engineers assigned an email ticket would disappear for days and sometimes even return without a clear root cause. Over time, it became one of those "yeah, we should probably fix that eventually" problems that nobody wanted to touch.
+
+I started picking up those tickets. Because investigating them was tedious, I wrote scripts to automate the debugging. Eating through the queue at high speed eventually earned me the nickname "Mr. Email"—and more importantly, gave me enough understanding to connect the dots and isolate the true root causes. I proactively wrote up a report laying out what was actually broken and how to rebuild it cleanly.
+
+We sat on the report for a quarter until a window opened up. I then built a clean v2 implementation that stopped the bug flow overnight and barely needed to be touched afterward. A year later, email was considered our strongest channel. When Dixa later onboarded Epic Games—a deal representing a 30% revenue increase—clearing their strict, non-negotiable 0.2% failure rate would have been impossible on the old architecture. That cost is quantifiable, but what is "feels like a beta product" worth?
+
+## Docker PoC at LogPoint
+
+LogPoint is a cybersecurity company whose core product is a SIEM—essentially a specialized database for security analysts. For over a decade, the SIEM had been sold on-prem and built primarily by an engineering office in Nepal, while leadership, sales, and most customers sat in Denmark. When I joined, the company was trying to move to the cloud, with cloud development based in Copenhagen.
+
+The SIEM itself was a beast: over two million lines of custom database code built from scratch on Lucene with a proprietary query language, committing every software crime there is a law for (color commentary is mine, the assesment is not). It only ran on a specific Linux distribution with a rigid file layout. Patching or starting services required hundreds of lines of bash. Building an ISO required connecting to a specific network with hardcoded IPs, and a failed build mutated local files so badly you somtimes had to delete the repo and clone from scratch. To test changes, developers SCP’d binaries onto live instances, breaking them constantly and requiring manual rescue by specialists. Same thing happened on production systems. Multiple attempts to dockerize the codebase had gone nowhere.
+
+Most engineers in Copenhagen didn't even have access to the SIEM repo—they only worked on the cloud plumbing around the VM. Culturally, there was a sharp "us vs. them" divide drawn right along the VM boundary.
+
+Given the history, the odds of a Copenhagen engineer dockerizing any part of it looked slim, especially within their first 6 months. Yet before I ever touched Docker, I had spent months adding a small, deliberate exploration tax to some of my regular tasks — collecting valuable context about the SIEM codebase, tracing how builds actually worked, and mapping out potential improvements.
+
+When the moment was right, I didn't need weeks of discovery because I already had the map. Without being asked, I built a proof of concept showing how to dockerize a slice of the system end-to-end, from building the ISO to updating a running service inside the VM. Conceptually, it cut the edit-build-run loop from tens of minutes to tens of seconds and potentially eliminated the manual heroics around base VM patching. Leadership kicked off an official project to dockerize the VM using my PoC as the inspiration.
+
+## Developer productivity at Dixa
+
+When I was promoted to Staff Engineer at Dixa, I wasn't given clear focus areas or daily responsibilities—just a broad mandate to help the engineering org scale. I started by establishing a baseline for our actual delivery speed.
+
+The numbers were alarming. Our backend team had grown from 2 to 20 engineers, yet monthly deployment volume was completely flat. Twenty engineers were shipping at the exact same pace as two—even less once you accounted for the size and substance of each release.
+
+The drag was systemic: a requirement for sequential PR approvals across multiple repos, an architecture that forced teams to duplicate changes across services, and unfamiliarity with core stack choices like DynamoDB. Individually, each issue looked minor; compounded together, they strangled cadence (I wrote a separate breakdown of [some of the mechanics](/blog/posts/2023-01-30-scaling-software-team-productivity)).
+
+This was a blind spot for leadership and most of the company. And not a comfortable one for a business focused leadership team without a CTO. Once I surfaced the data and walked management through the bottleneck, they agreed to prioritize simplification. This sounds simple but at the time this was unprecedented. I put together a technical plan to simplify database work and eliminate the cross-team duplication. While the architecture was sound, the rollout stalled on team ownership friction and internal politics—a reminder and personal lesson that structural fixes require just as much alignment downward as upward. Even so, surfacing the baseline broke the organizational inertia and created a vacuum for other engineers to carry the simplification work forward without an initial sales effort.
+
+## The common thread
+
+The pattern across these is that while they were technical problems they were rooted in incentives and the solutions required a hacker or founder-like operating mindset.
+
+In most companies, career progression rewards work that is visible, cleanly tied to a core metric, and unlikely to fail. Bonus points for quick payoffs. I call this "incrementalist" work. Predictably, any problem that fails one or more of those criteria gets downprioritized. Over time, that neglect accumulates as debt.
+
+Companies usually try to solve this by spinning up a platform team or asking senior engineers to chip away at tech debt between feature cycles. This can work, but it can also be a category error—similar to assuming a great operational CEO like Tim Cook would automatically make a great zero-to-one founder.
+
+Fixer work requires breaking out of the standard incentive loop, and doing lots of incrementalist work doesn't train the muscles for it:
+
+Visibility: Spotting high-leverage problems requires spending time in the unglamorous corners of a system where nobody is looking. If your career incentives point you toward sprinting for launches, you dont develop the nose for where the real bodies are buried. It's founder vs CEO mindset. "Another email bug, any takers?".
+
+Risk tolerance: Incrementalism is often heavy on risk minimization ("don't fail"). Fixing deep structural flaws frequently is better served by risk management ("look for asymmetric upside"). If your incentives is to avoid and minimize risk and ambiguity you can quickly "optimize" all the upside away. Like swimming I have yet to see somone learn ths without "getting in the water" repeatedly.
+
+Togglable contrarian instinct: By definition, you are rarely the first person to look at these problems. If the consensus playbook worked, the problem wouldn't still be there. Solving it often requires ignoring the current zeitgeist and questioning assumptions everyone either don't perceive or forgot about. In LogPoint, one unlock was breaking Docker’s isolation model with many many host flags up front, then peeling them away one by one.
+
+At the same time, effective time management requires not disappearing down unbounded research rabbit holes. You need a nose for when doing an extra lap teaches you something versus when its just a waste of time. Technical and organizational breadth can be very useful to know which questions to ask.
+
+In practice, for me, it looks like a toggleable 5–10% exploration tax. Most of the time, I’m executing normal tasks. When something smells off, I toggle that mode on—exploring just a little further than strictly necceary to passively map how the wider system actually works. Like sniffing out a business opportunity, a lot of this comes down to feel and unit-economics intuition: constantly comparing what a workflow costs today (days lost to email bugs, tens of minutes per build cycle) against what it could theoretically cost under ideal conditions. When you find opportunities with asymmetric upside that small, disciplined overhead can pay for itself many times over.
+
+It’s tempting to label this role "the tech debt antidote," but that confuses the symptom with the cause. The real root cause is specialization of labor colliding with career incentives and sometimes human status-seeking. People naturally gravitate toward tasks where they look competent and can point to a clean win. Anything murky, cross-cutting, or awkward gets kicked down the road—it becomes a drag on the business. You need a root cause fix, not just symptom management.
+
+## AI is incrementalism on steroids
+
+If you run an engineering org, it’s easy to view this kind of incentive blind spot as a manageable tax—annoying, occasionally expensive, but something you can live with. As you might guess by now, I think that was already inefficient before AI—and AI makes it worse in a lot of cases.
+
+AI is remarkably good at translating logic pound-for-pound ("rewrite this module in Rust"), and it’s great at rebuilding intuitive, well-specified interfaces that exist all over its training data ("[clone Photoshop in Rust](https://getartcraft.com/)").
+
+Where it struggles more is the part of your codebase where the value is: the custom, underspecified, messy interfaces containing your proprietary IP. Those systems aren't neccesarily well-documented, they don't always follow textbook patterns, and the model might never have seen them before.
+
+Instead of untangling that complexity, LLMs fall back on what they're trained to do: ultra-incrementalist risk minimization. Unless explicitly forced, an AI will never take a bold architectural leap or delete a broken abstraction—it will always take the least risky path forward. It will add more code and complexity if it has to.
+
+That behavior follows cleanly from incentives and thus I think it's here to stay. One destructive action by an autonomous agent can be amplified on Social Media and cost millions. "You used it wrong" makes neither the model provider nor the customer look good - even if true. So model providers are forced to optimize for "safe" incremental changes.
+
+The result is a wave of AI slop slowly entering codebases everywhere ([see this talk for an example of speed and scope](https://youtu.be/O_zcc6Xl12g?si=yoIhmp1wKdovvn_Q&t=442)). And AI tech debt is fundamentally different from human tech debt. Bad human prose is non-sensical and childish, but bad AI prose sounds fine it just turns out to be nonsense on closer inspection. AI tech debt follows a similar pattern.
+
+Engineers are learning a classic CEO lesson at record speed: just because your subordinates say everything is fine, and it looks fine, doesn't mean it actually is fine.
+
+This all raises a couple of questions: how much do you actually know about what’s happening in the darker corners of your codebase? Are you rewarding someone for keeping track? or are you silenty hoping the threat of future pain keeps the codebase clean today?
